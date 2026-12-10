@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Notes | RP Ngoma College</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header><div class="shell"><span class="eyebrow">RP NGOMA COLLEGE · DEVOPS ACTIVITY 02</span><h1>Campus Notes</h1><p>Your study notes, stored in PostgreSQL.</p></div></header>
+  <main class="shell">
+    <div class="status"><span class="dot"></span> Database connected <span class="tech">Flask + PostgreSQL · Docker Compose</span></div>
+    <section class="panel">
+      <h2>Create a note</h2>
+      <form method="post" action="{{ url_for('add_note') }}">
+        <label for="title">Note title</label>
+        <input id="title" name="title" maxlength="120" placeholder="e.g. Docker Compose" required>
+        <label for="content">Study notes</label>
+        <textarea id="content" name="content" rows="4" maxlength="5000" placeholder="Write your notes here..." required></textarea>
+        <button type="submit">Save note</button>
+      </form>
+    </section>
+    <section class="notes">
+      <div class="section-heading"><h2>Saved notes</h2><span>{{ notes|length }} total</span></div>
+      {% for note in notes %}
+      <article class="panel note">
+        <h3>{{ note.title }}</h3><p class="content">{{ note.content }}</p>
+        <div class="note-footer"><small>Note #{{ note.id }} · {{ note.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</small>
+          <form method="post" action="{{ url_for('delete_note', note_id=note.id) }}"><button class="delete" type="submit">Delete</button></form>
+        </div>
+      </article>
+      {% else %}
+      <div class="panel empty">No notes yet. Create your first study note above.</div>
+      {% endfor %}
+    </section>
+  </main>
+  <footer>Campus Notes · Classroom demonstration · Data stored in a Docker volume</footer>
+</body>
+</html>

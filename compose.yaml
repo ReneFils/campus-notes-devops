@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: campus
+      POSTGRES_USER: campus
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-campusdemo}
+    volumes:
+      - campus_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campus -d campus"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  web:
+    image: campus-notes:v1
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://campus:${DB_PASSWORD:-campusdemo}@db:5432/campus
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8086}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+volumes:
+  campus_data:

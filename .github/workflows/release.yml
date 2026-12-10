@@ -1,0 +1,30 @@
+name: Campus Notes release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build --build-arg APP_VERSION=${GITHUB_REF_NAME} -t campus-notes:v1 .
+      - name: Unit and API tests
+        run: docker run --rm campus-notes:v1 python -m pytest -p no:cacheprovider -q tests/test_unit.py
+      - name: SAST
+        run: docker run --rm campus-notes:v1 bandit -r app.py -ll
+      - name: Start integration environment
+        run: docker compose up -d --wait --no-build
+      - name: Integration tests
+        run: docker compose exec -T web python -m pytest -p no:cacheprovider -q tests/test_integration.py
+      - name: Clean integration environment
+        if: always()
+        run: docker compose down -v
+      - name: Package Docker image
+        run: docker save campus-notes:v1 | gzip > campus-notes-image.tar.gz
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" campus-notes-image.tar.gz --generate-notes

@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Campus Notes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            max-width: 700px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #124b85;
+        }
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            height: 100px;
+            padding: 10px;
+        }
+        button {
+            background: #124b85;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            cursor: pointer;
+        }
+        li {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Campus Notes</h1>
+    <p>RP Ngoma College - DevOps Project</p>
+
+    <textarea id="note"
+        placeholder="Write your study notes here">
+    </textarea>
+
+    <br><br>
+
+    <button onclick="addNote()">Save Note</button>
+
+    <h2>My Notes</h2>
+    <ul id="notesList"></ul>
+
+    <script>
+        let notes = JSON.parse(
+            localStorage.getItem("notes") || "[]"
+        );
+
+        function displayNotes() {
+            const list = document.getElementById("notesList");
+            list.innerHTML = "";
+
+            notes.forEach(note => {
+                const li = document.createElement("li");
+                li.textContent = note;
+                list.appendChild(li);
+            });
+        }
+
+        function addNote() {
+            const input = document.getElementById("note");
+
+            if (input.value.trim() === "") return;
+
+            notes.push(input.value.trim());
+
+            localStorage.setItem(
+                "notes", JSON.stringify(notes)
+            );
+
+            input.value = "";
+            displayNotes();
+        }
+
+        displayNotes();
+    </script>
+
+</body>
+</html>

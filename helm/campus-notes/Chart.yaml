@@ -1,0 +1,6 @@
+apiVersion: v2
+name: campus-notes
+description: Campus Notes local DevOps demonstration
+type: application
+version: 0.1.0
+appVersion: "v1"

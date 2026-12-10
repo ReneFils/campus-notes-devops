@@ -1,0 +1,6 @@
+replicaCount: 2
+image:
+  repository: campus-notes
+  tag: v1
+  pullPolicy: Never
+storage: 1Gi
