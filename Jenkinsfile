@@ -82,11 +82,21 @@ pipeline {
                 }
             }
         }
+
+        stage('SAST') {
+            steps {
+                echo 'Performing static application security testing...'
+
+                bat 'docker run --rm campus-notes:v1 bandit -r app.py -ll'
+
+                echo 'Security scan completed successfully!'
+            }
+        }
     }
 
     post {
         success {
-            echo 'Build and all automated tests passed!'
+            echo 'Build, automated tests and security scan passed!'
         }
 
         failure {
