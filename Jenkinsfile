@@ -6,7 +6,22 @@ pipeline {
         disableConcurrentBuilds()
     }
 
+    environment {
+        COMPOSE_EXE = 'C:\\Users\\filsa\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe'
+    }
+
     stages {
+
+        stage('Environment Check') {
+            steps {
+                echo 'Checking Docker environment...'
+
+                bat 'whoami'
+                bat 'where docker'
+                bat 'docker --version'
+                bat '"%COMPOSE_EXE%" version'
+            }
+        }
 
         stage('Build') {
             steps {
@@ -34,18 +49,20 @@ pipeline {
             steps {
                 echo 'Starting temporary testing environment...'
 
-                bat 'docker compose -p campus-notes-devops-ci up -d --wait --no-build'
+                bat '"%COMPOSE_EXE%" -p campus-notes-devops-ci up -d --wait --no-build'
+
+                bat '"%COMPOSE_EXE%" -p campus-notes-devops-ci ps'
 
                 echo 'Executing integration tests...'
 
-                bat 'docker compose -p campus-notes-devops-ci exec -T web python -m pytest -p no:cacheprovider -v tests/test_integration.py'
+                bat '"%COMPOSE_EXE%" -p campus-notes-devops-ci exec -T web python -m pytest -p no:cacheprovider -v tests/test_integration.py'
             }
 
             post {
                 always {
                     echo 'Cleaning up testing environment...'
 
-                    bat 'docker compose -p campus-notes-devops-ci down -v'
+                    bat '"%COMPOSE_EXE%" -p campus-notes-devops-ci down -v'
                 }
             }
         }
