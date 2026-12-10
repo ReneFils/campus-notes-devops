@@ -8,6 +8,10 @@ pipeline {
 
     environment {
         COMPOSE_EXE = 'C:\\Users\\filsa\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe'
+
+        DOCKER_HOST = 'npipe:////./pipe/dockerDesktopLinuxEngine'
+        DOCKER_CONTEXT = ''
+        DOCKER_API_VERSION = ''
     }
 
     stages {
@@ -18,8 +22,10 @@ pipeline {
 
                 bat 'whoami'
                 bat 'where docker'
-                bat 'docker --version'
+                bat 'docker version'
+                bat 'echo %DOCKER_HOST%'
                 bat '"%COMPOSE_EXE%" version'
+                bat 'docker ps'
             }
         }
 
@@ -60,6 +66,16 @@ pipeline {
 
             post {
                 always {
+                    echo 'Collecting container status...'
+
+                    bat returnStatus: true,
+                        script: '"%COMPOSE_EXE%" -p campus-notes-devops-ci ps -a'
+
+                    echo 'Collecting container logs...'
+
+                    bat returnStatus: true,
+                        script: '"%COMPOSE_EXE%" -p campus-notes-devops-ci logs --no-color'
+
                     echo 'Cleaning up testing environment...'
 
                     bat '"%COMPOSE_EXE%" -p campus-notes-devops-ci down -v'
